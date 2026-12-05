@@ -10,6 +10,11 @@
  * lights, -0.01) ending up on a program that draws the ground: Emscripten
  * numbers uniform locations in the driver's own order, per program.
  *
+ * Also the near and far planes the scene was drawn with (2026-12-05: the
+ * walking view's near plane went from 1 m to 0.3 m in VR; a depth problem
+ * that scales with distance squared over near would get about three times
+ * worse, so the panel shows which one a photo was taken with).
+ *
  * Every read is a synchronous round trip, so this runs once in a few
  * seconds, right after an engine draw while the engine's target is bound.
  */
@@ -35,6 +40,10 @@ export function probeGl(m: YsflightModule, gl: WebGL2RenderingContext): string {
       if (use || z !== 0) off.push(`${id}:${use ? '' : '('}${z.toPrecision(1)}${use ? '' : ')'}`)
     })
     parts.push(`Zずらし ${off.length}/${n}${off.length ? ' ' + off.join(' ') : ''}`)
+    // The near and far planes the scene was drawn with, as the engine says (not the programs'
+    // projection uniforms: those hold whichever pass drew last, a 0.1 m one on 2026-12-05).
+    const sp = m._FsVrScenePlanesPointer?.()
+    if (sp) parts.push(`手前-奥 ${+m.HEAPF32[sp >> 2].toPrecision(2)}-${Math.round(m.HEAPF32[(sp >> 2) + 1])}`)
   } catch (e) {
     parts.push(`probe failed: ${String(e).slice(0, 60)}`)
   }

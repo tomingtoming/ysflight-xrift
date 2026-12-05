@@ -14,11 +14,14 @@
  *                              the template's default, apply [FSWEAPONTYPE, n] pairs, set fuel % / smoke
  *   window.__ysfxBodyLag(frames, forceDelay)  the production host's late body (seatLead.ts)
  *   window.__ysfxHud           last HUD lines (set by FlightHud)
+ *   ?ysfxfov=<deg>             the camera's vertical field of view, to stand in for a headset's on a desktop
  * Compiled out of production bundles (import.meta.env.DEV gate at the call site).
  */
 import { useSeatContext } from '@xrift/world-components'
 import { useRapier } from '@react-three/rapier'
 import { useEffect } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import type { PerspectiveCamera } from 'three'
 import { useEngine } from '../engine/engineStore'
 import { setStateShadow } from '../engine/YsflightEngine'
 import { setKioskJoin, setPendingJoin } from './lobbyStore'
@@ -31,6 +34,12 @@ export function DevHooks({ onField, onApron }: { onField?: (field: string) => vo
   const seat = useSeatContext() as unknown as Record<string, unknown>
   const mod = useEngine()
   const { world, rapier } = useRapier()
+  // A headset sees much further down than a desktop window (Quest 3: 55 deg below the axis).
+  const camera = useThree((st) => st.camera) as PerspectiveCamera
+  const devFov = Number(/[?&]ysfxfov=(\d+)/.exec(location.search)?.[1] ?? 0)
+  useFrame(() => {
+    if (devFov > 0 && camera.isPerspectiveCamera && camera.fov !== devFov) { camera.fov = devFov; camera.updateProjectionMatrix() }
+  })
   useEffect(() => {
     const w = window as unknown as Record<string, unknown>
     // The production desktop host lands the body one frame late; the dev

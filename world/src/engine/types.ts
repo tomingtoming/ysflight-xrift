@@ -25,6 +25,8 @@ export interface YsflightModule {
   /** Heap gauge (fsvr.h): [heap MB, malloc'd MB, free MB, samples]; absent in engine binaries built before it. */
   _FsVrMemDataPointer?: () => number
   _FsVrMemSample?: () => void
+  /** float[2]: the near and far planes the scene was last drawn with (absent before v92's engine). */
+  _FsVrScenePlanesPointer?: () => number
   // fsvr.h network-lobby automation (ysflight-xrift fork)
   _FsVrNetRequestLeave: () => void
   _FsVrNetStateDataPointer: () => number
